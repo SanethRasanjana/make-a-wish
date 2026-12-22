@@ -57,6 +57,12 @@ export const SURPRISE_CONFIG = {
   video10BRedLidSrc: '/images/10b-red-lid.png',
   video10BRedBaseSrc: '/images/10b-red-base.png',
   video10CSrc: '/video/10C.mp4',
+  // Green Gift Box mini-game card (unwraps from Green Box on 10.mp4 -> win unlocks 10C.mp4!)
+  video10CGreenLidSrc: '/images/10c-green-lid.png',
+  video10CGreenBaseSrc: '/images/10c-green-base.png',
+  gameCardBaseSrc: '/images/game-card-base.png',
+  gameTileFrontSrc: '/images/game-tile-front.png',
+  gameTargetWord: 'SEWMINI',
   // 10C.mp4 plays first 8.0s then freezes seamlessly into the live countdown + animated gift overlay
   video10CFreezeAtSec: 8.0,
   video10CRevealLeadSec: 0.35,

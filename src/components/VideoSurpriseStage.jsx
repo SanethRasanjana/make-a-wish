@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import CountdownSurpriseCard from './CountdownSurpriseCard';
+import GreenGiftGameCard from './GreenGiftGameCard';
 import RedGiftVideoCard from './RedGiftVideoCard';
 import { SURPRISE_CONFIG } from '../config/surpriseConfig';
 
@@ -69,6 +70,7 @@ export default function VideoSurpriseStage({
 
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
+  const canvasCtxRef = useRef(null);
   const videoRefs = useRef([]);
   const branchVideoRefs = useRef({ white: null, green: null });
   const activeBranchKeyRef = useRef(null);
@@ -88,9 +90,11 @@ export default function VideoSurpriseStage({
   const [inLoopFinale, setInLoopFinale] = useState(false);
   const [branchEnded, setBranchEnded] = useState(false);
   const [greenCountdownVisible, setGreenCountdownVisible] = useState(false);
+  const [greenGameActive, setGreenGameActive] = useState(false);
   const [redGiftActive, setRedGiftActive] = useState(false);
-  // Rolling 2-video look-ahead window: only clips <= preloadMaxIdx use preload="auto"
-  // (cuts low-end device RAM/decoder pressure by ~70% while keeping next 2 clips 20s+ ahead!)
+  // Rolling Look-Ahead Buffer Window: keeps ONLY [preloadMinIdx .. preloadMaxIdx] at preload="auto"
+  // so low-end mobile devices never exhaust hardware video decoders while next 2 clips stay 20s+ ahead!
+  const [preloadMinIdx, setPreloadMinIdx] = useState(0);
   const [preloadMaxIdx, setPreloadMaxIdx] = useState(2);
   const [whiteBoxStyle, setWhiteBoxStyle] = useState(null);
   const [redBoxStyle, setRedBoxStyle] = useState(null);
@@ -106,7 +110,11 @@ export default function VideoSurpriseStage({
         SURPRISE_CONFIG.video10CGiftBgSrc,
         SURPRISE_CONFIG.video10CGiftSrc,
         SURPRISE_CONFIG.video10CHatBgSrc,
-        SURPRISE_CONFIG.video10CHatSrc
+        SURPRISE_CONFIG.video10CHatSrc,
+        SURPRISE_CONFIG.video10CGreenLidSrc,
+        SURPRISE_CONFIG.video10CGreenBaseSrc,
+        SURPRISE_CONFIG.gameCardBaseSrc,
+        SURPRISE_CONFIG.gameTileFrontSrc
       );
     }
     if (redGiftVideoSrc) {
@@ -145,12 +153,30 @@ export default function VideoSurpriseStage({
   const pendingAudioUnlockRef = useRef(false);
   const resetToReadyTimerRef = useRef(null);
 
+  const getCanvasCtx = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    if (!canvasCtxRef.current || canvasCtxRef.current.canvas !== canvas) {
+      canvasCtxRef.current = canvas.getContext('2d', { alpha: false });
+    }
+    return canvasCtxRef.current;
+  }, []);
+
   const syncCanvasSize = useCallback(() => {
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Preserve full 2x Retina sharpness on modern phones while easing GPU fill-rate on low-RAM/low-core devices
+    const isLowEnd =
+      (typeof navigator !== 'undefined' &&
+        typeof navigator.deviceMemory === 'number' &&
+        navigator.deviceMemory <= 3) ||
+      (typeof navigator !== 'undefined' &&
+        typeof navigator.hardwareConcurrency === 'number' &&
+        navigator.hardwareConcurrency <= 4);
+    const maxDpr = isLowEnd ? 1.5 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     const rect = container.getBoundingClientRect();
     const targetW = Math.max(1, Math.round(rect.width * dpr));
     const targetH = Math.max(1, Math.round(rect.height * dpr));
@@ -234,11 +260,22 @@ export default function VideoSurpriseStage({
           const ctx = canvas.getContext('2d', { alpha: false });
           if (ctx) drawSourceCover(ctx, bVid, canvas.width, canvas.height, 1, false);
         }
+      } else if (
+        phaseRef.current === 'branchPlaying' &&
+        (activeBranchKeyRef.current === 'greenGame' ||
+          activeBranchKeyRef.current === 'red')
+      ) {
+        const canvas = canvasRef.current;
+        const v10 = videoRefs.current[clipCount - 1];
+        if (canvas && v10 && v10.readyState >= 2) {
+          const ctx = canvas.getContext('2d', { alpha: false });
+          if (ctx) drawSourceCover(ctx, v10, canvas.width, canvas.height, 1, false);
+        }
       }
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [firstFrameReady, syncCanvasSize, renderScrubFrameIndex, renderScrubAtProgress]);
+  }, [firstFrameReady, clipCount, syncCanvasSize, renderScrubFrameIndex, renderScrubAtProgress]);
 
   // Route any media element needing volume < 100% through its own Web Audio GainNode (works on iPhone Safari!)
   const ensureMediaGain = useCallback((mediaEl, volumeLevel) => {
@@ -376,10 +413,10 @@ export default function VideoSurpriseStage({
       const dissolveMs = clipCfg.dissolveMs ?? DISSOLVE_MS;
 
       triggeredClipsRef.current.add(nextIdx);
-      // Advance rolling 2-clip look-ahead buffer window smoothly for upcoming merges
-      setPreloadMaxIdx((prev) =>
-        Math.max(prev, Math.min(clipCount - 1, nextIdx + 2))
-      );
+      // Advance rolling look-ahead buffer window [nextIdx-1 .. nextIdx+2] smoothly for upcoming merges
+      // while letting already-played older clips release active GPU decoder buffers (still disk-cached!)
+      setPreloadMinIdx(Math.max(0, nextIdx - 1));
+      setPreloadMaxIdx(Math.min(clipCount - 1, nextIdx + 2));
 
       const vol = clipCfg.volume ?? 1;
       ensureMediaGain(nextVid, vol);
@@ -450,6 +487,8 @@ export default function VideoSurpriseStage({
 
     phaseRef.current = 'autoplaying';
     setInLoopFinale(false);
+    setPreloadMinIdx(0);
+    setPreloadMaxIdx(Math.min(clipCount - 1, 2));
     activeClipIdxRef.current = 0;
     pendingMergeIdxRef.current = -1;
     blendFromIdxRef.current = -1;
@@ -620,6 +659,7 @@ export default function VideoSurpriseStage({
       setInLoopFinale(false);
       setBranchEnded(false);
       setGreenCountdownVisible(false);
+      setGreenGameActive(false);
       setRedGiftActive(false);
       phaseRef.current = 'branchPlaying';
       pendingMergeIdxRef.current = -1;
@@ -634,6 +674,118 @@ export default function VideoSurpriseStage({
     },
     [clipCount]
   );
+
+  // Tap on Green Gift Box during 10.mp4 -> unwrap in place & launch 20-tile "SEWMINI" Game Card!
+  const handleOpenGreenGame = useCallback(
+    (e) => {
+      if (e) e.stopPropagation();
+      if (!greenGiftVideoSrc || phaseRef.current !== 'looping') return;
+
+      if (loopPauseTimerRef.current) {
+        clearTimeout(loopPauseTimerRef.current);
+        loopPauseTimerRef.current = null;
+      }
+
+      const v10 = videoRefs.current[clipCount - 1];
+      if (v10) {
+        const canvas = canvasRef.current;
+        if (canvas && v10.readyState >= 2) {
+          const ctx = canvas.getContext('2d', { alpha: false });
+          if (ctx) {
+            drawSourceCover(ctx, v10, canvas.width, canvas.height, 1, false);
+          }
+        }
+        v10.pause();
+      }
+
+      // Unlock shared AudioContext & prime 10C.mp4 inside this tap gesture so iOS Safari allows
+      // unmuted 10C.mp4 playback + Christmas countdown audio automatically after winning the mini-game!
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          if (!audioCtxRef.current) {
+            audioCtxRef.current = new AudioCtx();
+          }
+          if (audioCtxRef.current.state === 'suspended') {
+            audioCtxRef.current.resume().catch(() => {});
+          }
+        }
+      } catch {
+        // Non-fatal if AudioContext unavailable
+      }
+      const greenVid = branchVideoRefs.current.green;
+      if (greenVid) {
+        primeHiddenMedia(
+          greenVid,
+          () => activeBranchKeyRef.current === 'green',
+          0
+        );
+      }
+
+      activeBranchKeyRef.current = 'greenGame';
+      greenCountdownShownRef.current = false;
+      setInLoopFinale(false);
+      setBranchEnded(false);
+      setGreenCountdownVisible(false);
+      setRedGiftActive(false);
+      setGreenGameActive(true);
+      phaseRef.current = 'branchPlaying';
+      pendingMergeIdxRef.current = -1;
+      blendFromIdxRef.current = -1;
+    },
+    [greenGiftVideoSrc, clipCount]
+  );
+
+  // Refresh iOS Safari audio/video gesture unlock synchronously on the final winning tile tap
+  const handleGreenGameWinTap = useCallback(() => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        if (!audioCtxRef.current) {
+          audioCtxRef.current = new AudioCtx();
+        }
+        if (audioCtxRef.current.state === 'suspended') {
+          audioCtxRef.current.resume().catch(() => {});
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+    const greenVid = branchVideoRefs.current.green;
+    if (greenVid && greenVid.paused) {
+      primeHiddenMedia(
+        greenVid,
+        () => activeBranchKeyRef.current === 'green',
+        0
+      );
+    }
+  }, []);
+
+  // Mini-game won & Game Card smoothly exited -> seamlessly play 10C.mp4 into its 8.0s countdown freeze card!
+  const handleGreenGameWon = useCallback(() => {
+    if (activeBranchKeyRef.current !== 'greenGame') return;
+    setGreenGameActive(false);
+
+    const bVid = branchVideoRefs.current.green;
+    if (!bVid) return;
+
+    activeBranchKeyRef.current = 'green';
+    greenCountdownShownRef.current = false;
+    setInLoopFinale(false);
+    setBranchEnded(false);
+    setGreenCountdownVisible(false);
+    setRedGiftActive(false);
+    phaseRef.current = 'branchPlaying';
+    pendingMergeIdxRef.current = -1;
+    blendFromIdxRef.current = -1;
+
+    bVid.currentTime = 0;
+    bVid.muted = false;
+    bVid.play().catch(() => {
+      bVid.muted = true;
+      bVid.play().catch(() => {});
+    });
+  }, []);
 
   // Branch video (10A.mp4 or 10C.mp4) finished on card last frame -> freeze cleanly & show top-left golden Poppins Back button
   const handleBranchEnded = useCallback((branchKey) => {
@@ -691,6 +843,7 @@ export default function VideoSurpriseStage({
       setInLoopFinale(false);
       setBranchEnded(false);
       setGreenCountdownVisible(false);
+      setGreenGameActive(false);
       setRedGiftActive(true);
       phaseRef.current = 'branchPlaying';
       pendingMergeIdxRef.current = -1;
@@ -725,6 +878,7 @@ export default function VideoSurpriseStage({
 
       setBranchEnded(false);
       setGreenCountdownVisible(false);
+      setGreenGameActive(false);
       setRedGiftActive(false);
       const lastIdx = clipCount - 1;
       const v10 = videoRefs.current[lastIdx];
@@ -789,9 +943,8 @@ export default function VideoSurpriseStage({
 
       phaseRef.current = 'autoplaying';
       setInLoopFinale(false);
-      setPreloadMaxIdx((prev) =>
-        Math.max(prev, Math.min(clipCount - 1, startIdx + 2))
-      );
+      setPreloadMinIdx(Math.max(0, startIdx - 1));
+      setPreloadMaxIdx(Math.min(clipCount - 1, startIdx + 2));
       activeClipIdxRef.current = startIdx;
       pendingMergeIdxRef.current = -1;
       blendFromIdxRef.current = -1;
@@ -957,7 +1110,7 @@ export default function VideoSurpriseStage({
       if (phaseRef.current === 'branchPlaying' && canvas) {
         const bKey = activeBranchKeyRef.current;
         const bVid = bKey ? branchVideoRefs.current[bKey] : null;
-        const ctx = canvas.getContext('2d', { alpha: false });
+        const ctx = getCanvasCtx();
         if (ctx && bVid && bVid.readyState >= 2) {
           drawSourceCover(ctx, bVid, canvas.width, canvas.height, 1, false);
         }
@@ -1031,7 +1184,7 @@ export default function VideoSurpriseStage({
           }
         }
 
-        const ctx = canvas.getContext('2d', { alpha: false });
+        const ctx = getCanvasCtx();
         const drawIdx = activeClipIdxRef.current;
         const drawVid = videoRefs.current[drawIdx];
         const fromIdx = blendFromIdxRef.current;
@@ -1069,7 +1222,7 @@ export default function VideoSurpriseStage({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [clipCount, videos, startClipAtIndex, activateLoopFinaleIfNeeded, renderScrubAtProgress, handleBranchEnded]);
+  }, [clipCount, videos, getCanvasCtx, startClipAtIndex, activateLoopFinaleIfNeeded, renderScrubAtProgress, handleBranchEnded]);
 
   // Rewound all the way back to 01.mp4 Frame 1 -> reset cleanly to ready state
   const maybeScheduleReadyReset = useCallback(() => {
@@ -1341,7 +1494,7 @@ export default function VideoSurpriseStage({
       ref={containerRef}
       className="relative h-full w-full overflow-hidden bg-black select-none touch-none"
     >
-      {/* Hardware-Decoded Original Videos with Rolling 2-Clip Look-Ahead (low RAM on low-end phones, zero merge lag) */}
+      {/* Hardware-Decoded Original Videos with Rolling Look-Ahead Window (low RAM on low-end phones, zero merge lag) */}
       {videos.map((v, idx) => (
         <video
           key={v.src}
@@ -1352,7 +1505,7 @@ export default function VideoSurpriseStage({
           loop={Boolean(v.loop && !v.loopPauseMs)}
           playsInline
           webkit-playsinline="true"
-          preload={idx <= preloadMaxIdx ? 'auto' : 'metadata'}
+          preload={idx >= preloadMinIdx && idx <= preloadMaxIdx ? 'auto' : 'metadata'}
           onEnded={() => handleClipEnded(idx)}
           className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover"
         />
@@ -1429,7 +1582,7 @@ export default function VideoSurpriseStage({
         <button
           type="button"
           aria-label="Open green gift box"
-          onClick={(e) => handleOpenGiftBranch('green', e)}
+          onClick={handleOpenGreenGame}
           onTouchStart={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
           onTouchEnd={(e) => e.stopPropagation()}
@@ -1474,6 +1627,20 @@ export default function VideoSurpriseStage({
           countdownConfig={SURPRISE_CONFIG.video10CCountdown}
           audioCtxRef={audioCtxRef}
           soundActive={branchEnded}
+        />
+      )}
+
+      {/* 10C Green Gift Box Unwrap + 20-Tile "SEWMINI" Memory Mini-Game -> Win launches 10C.mp4 */}
+      {greenGameActive && greenGiftVideoSrc && (
+        <GreenGiftGameCard
+          cardBaseSrc={SURPRISE_CONFIG.gameCardBaseSrc}
+          tileFrontSrc={SURPRISE_CONFIG.gameTileFrontSrc}
+          greenLidSrc={SURPRISE_CONFIG.video10CGreenLidSrc}
+          greenBaseSrc={SURPRISE_CONFIG.video10CGreenBaseSrc}
+          targetWord={SURPRISE_CONFIG.gameTargetWord}
+          audioCtxRef={audioCtxRef}
+          onWinTap={handleGreenGameWinTap}
+          onGameWon={handleGreenGameWon}
         />
       )}
 

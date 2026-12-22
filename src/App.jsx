@@ -118,8 +118,16 @@ export default function App() {
       SURPRISE_CONFIG.video8Src,
       SURPRISE_CONFIG.video9Src,
       SURPRISE_CONFIG.video10Src,
+      SURPRISE_CONFIG.video10CGreenLidSrc,
+      SURPRISE_CONFIG.video10CGreenBaseSrc,
+      SURPRISE_CONFIG.gameCardBaseSrc,
+      SURPRISE_CONFIG.gameTileFrontSrc,
+      SURPRISE_CONFIG.video10BRedLidSrc,
+      SURPRISE_CONFIG.video10BRedBaseSrc,
+      SURPRISE_CONFIG.video10BPosterSrc,
       SURPRISE_CONFIG.video10ASrc,
       SURPRISE_CONFIG.video10CSrc,
+      SURPRISE_CONFIG.video10BSrc,
     ],
     []
   );
