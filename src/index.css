@@ -1,0 +1,1260 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+
+    --bg-oled: #000000;
+    --bg-midnight: #070a12;
+    --bg-elevated: #0f1524;
+    --accent-ice: #7dd3fc;
+    --accent-rose: #f4a5b8;
+    --accent-rose-soft: #fad3dd;
+    --text-primary: #f8f6f9;
+    --text-secondary: #a8b3c7;
+  }
+
+  html {
+    background-color: var(--bg-oled);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans",
+      system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-oled);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form field focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.font-editorial {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+.font-poppins {
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@keyframes gold-btn-sheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  45%,
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+.gold-btn-sheen {
+  animation: gold-btn-sheen 3.6s ease-in-out infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Desktop iPhone 15 Pro (393x852) frame safe-area simulation */
+.iphone-frame-vars {
+  --sat: 54px;
+  --sab: 34px;
+  --sal: 0px;
+  --sar: 0px;
+}
+
+.pt-safe {
+  padding-top: max(var(--sat), 14px);
+}
+
+.pb-safe {
+  padding-bottom: max(var(--sab), 16px);
+}
+
+/* Frosted Midnight Starlight Glass */
+.ios-glass {
+  background: rgba(9, 13, 22, 0.72);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+}
+
+.ios-glass-card {
+  background: linear-gradient(
+    150deg,
+    rgba(19, 27, 46, 0.82) 0%,
+    rgba(9, 12, 22, 0.92) 100%
+  );
+  border: 1px solid rgba(244, 165, 184, 0.16);
+}
+
+/* Tactile iOS spring press response */
+.ios-press {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    opacity 160ms ease;
+}
+
+.ios-press:active {
+  transform: scale(0.96);
+}
+
+/* Minimum 44x44pt Apple HIG touch target */
+.tap-target {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Horizontal swipe carousel with iOS momentum */
+.ios-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.ios-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.ios-carousel-item {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+/* Bottom Sheet spring entrance */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fade-in 240ms ease-out forwards;
+}
+
+/* ========================================================
+   Smooth 120Hz GPU-Composited Snowflake Loading Animations
+   ======================================================== */
+@keyframes loader-snow-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-snow-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55)) brightness(1);
+  }
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 22px rgba(125, 211, 252, 0.95)) brightness(1.18);
+  }
+}
+
+@keyframes loader-ripple {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.48);
+    opacity: 0;
+  }
+}
+
+@keyframes loader-aura-pulse {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+}
+
+@keyframes loader-comet-orbit {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(340deg);
+  }
+}
+
+@keyframes loader-comet-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes loader-mini-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.82) rotate(0deg);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) scale(1.12) rotate(45deg);
+    opacity: 1;
+  }
+}
+
+@keyframes loader-twinkle {
+  0%,
+  100% {
+    transform: scale(0.5);
+    opacity: 0.15;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.95;
+  }
+}
+
+.loader-snow-spin {
+  will-change: transform;
+  animation: loader-snow-spin 5.8s linear infinite;
+}
+
+.loader-snow-breathe {
+  will-change: transform, filter;
+  animation: loader-snow-breathe 1.85s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.loader-ripple {
+  will-change: transform, opacity;
+  animation: loader-ripple 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.loader-aura-pulse {
+  will-change: transform, opacity;
+  animation: loader-aura-pulse 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.loader-comet-orbit {
+  will-change: transform;
+  animation: loader-comet-orbit 1.55s cubic-bezier(0.42, 0.08, 0.58, 0.92) infinite;
+}
+
+.loader-comet-reverse {
+  will-change: transform;
+  animation: loader-comet-reverse 2.7s linear infinite;
+}
+
+.loader-mini-flake-a {
+  will-change: transform, opacity;
+  animation: loader-mini-float 2.4s ease-in-out infinite;
+}
+
+.loader-mini-flake-b {
+  will-change: transform, opacity;
+  animation: loader-mini-float 2.8s ease-in-out 0.7s infinite reverse;
+}
+
+.loader-twinkle {
+  will-change: transform, opacity;
+  animation: loader-twinkle ease-in-out infinite;
+}
+
+/* ========================================================
+   Envelope & Romantic Heart Burst Animations
+   ======================================================== */
+@keyframes seal-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 22px rgba(244, 165, 184, 0.42);
+  }
+  50% {
+    transform: scale(1.07);
+    box-shadow: 0 0 36px rgba(244, 165, 184, 0.72);
+  }
+}
+
+@keyframes envelope-hover-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes heart-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.55) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 12px), -340px, 0) scale(1.25)
+      rotate(var(--rot, 14deg));
+    opacity: 0;
+  }
+}
+
+@keyframes starlight-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate3d(6px, -16px, 0);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(0, -32px, 0);
+    opacity: 0.1;
+  }
+}
+
+.seal-breathe {
+  will-change: transform, box-shadow;
+  animation: seal-breathe 2.6s ease-in-out infinite;
+}
+
+.envelope-float {
+  will-change: transform;
+  animation: envelope-hover-float 4s ease-in-out infinite;
+}
+
+.heart-rise {
+  will-change: transform, opacity;
+  animation: heart-rise 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.starlight-dot {
+  will-change: transform, opacity;
+  animation: starlight-drift ease-in-out infinite;
+}
+
+/* ========================================================
+   10C Countdown Card — Alive Frame Lighting, 8s Hat Loop & 5s Gift Loop
+   ======================================================== */
+.font-card-serif {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Alive traveling light glint racing smoothly around each golden countdown frame */
+@keyframes frame-light-orbit {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes frame-glow-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 11px rgba(255, 204, 96, 0.72),
+      0 0 22px rgba(245, 166, 35, 0.36),
+      0 5px 12px rgba(96, 36, 4, 0.34),
+      inset 0 0 10px rgba(255, 168, 52, 0.56),
+      inset 0 1.5px 2px rgba(255, 252, 232, 0.92),
+      inset 0 -5px 12px rgba(34, 0, 0, 0.62);
+  }
+  50% {
+    box-shadow:
+      0 0 16px rgba(255, 224, 130, 0.96),
+      0 0 30px rgba(255, 186, 66, 0.56),
+      0 5px 14px rgba(96, 36, 4, 0.38),
+      inset 0 0 14px rgba(255, 196, 86, 0.78),
+      inset 0 1.5px 3px rgba(255, 254, 240, 1),
+      inset 0 -5px 12px rgba(34, 0, 0, 0.58);
+  }
+}
+
+@keyframes circuit-spark-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Santa Hat slow corner vibrate: 1.2s gentle vibrate + 8.0s rest = 9.2s exact loop */
+@keyframes hat-corner-vibrate-8s {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  2.2% {
+    transform: translate3d(-0.5px, -0.5px, 0) rotate(-3.4deg);
+  }
+  4.6% {
+    transform: translate3d(0.6px, 0, 0) rotate(3.1deg);
+  }
+  7.0% {
+    transform: translate3d(-0.5px, -0.4px, 0) rotate(-2.5deg);
+  }
+  9.2% {
+    transform: translate3d(0.4px, 0, 0) rotate(1.9deg);
+  }
+  11.2% {
+    transform: translate3d(-0.2px, 0, 0) rotate(-1.0deg);
+  }
+  13.04%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+/* Bottom Gift Box vibration + gentle hop: 1.4s vibrate/hop + 5.0s rest = 6.4s exact loop */
+@keyframes gift-hop-vibrate-5s {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
+  }
+  2.5% {
+    transform: translate3d(-1.2px, 0, 0) rotate(-1.8deg) scale(1.01, 0.99);
+  }
+  5.0% {
+    transform: translate3d(1.2px, 0, 0) rotate(1.8deg) scale(1.01, 0.99);
+  }
+  7.5% {
+    transform: translate3d(-1px, 0.5px, 0) rotate(-1.4deg) scale(1.02, 0.975);
+  }
+  10.0% {
+    transform: translate3d(0, 1.5px, 0) rotate(0deg) scale(1.035, 0.955);
+  }
+  13.5% {
+    transform: translate3d(0, -6.5px, 0) rotate(1.4deg) scale(0.985, 1.028);
+  }
+  16.2% {
+    transform: translate3d(0, -7px, 0) rotate(-1.2deg) scale(0.99, 1.022);
+  }
+  19.0% {
+    transform: translate3d(0, 1px, 0) rotate(0.5deg) scale(1.022, 0.978);
+  }
+  20.6% {
+    transform: translate3d(0, -1px, 0) rotate(-0.3deg) scale(0.996, 1.004);
+  }
+  21.88%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1);
+  }
+}
+
+@keyframes gift-shadow-pulse-5s {
+  0%,
+  21.88%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  10.0% {
+    transform: scale(1.06);
+    opacity: 0.55;
+  }
+  14.8% {
+    transform: scale(0.84);
+    opacity: 0.22;
+  }
+  19.0% {
+    transform: scale(1.04);
+    opacity: 0.5;
+  }
+}
+
+@keyframes countdown-sec-pulse {
+  0% {
+    transform: scale(1.055);
+    filter: brightness(1.14);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-frame-light-orbit {
+  will-change: stroke-dashoffset;
+  animation: frame-light-orbit 3.6s linear infinite;
+}
+
+.animate-frame-glow-breathe {
+  animation: frame-glow-breathe 2.6s ease-in-out infinite;
+}
+
+.animate-circuit-spark {
+  animation: circuit-spark-pulse 2.2s ease-in-out infinite;
+}
+
+.animate-hat-vibrate-8s {
+  transform-origin: 40% 56%;
+  will-change: transform;
+  animation: hat-corner-vibrate-8s 9.2s ease-in-out infinite;
+}
+
+.animate-gift-hop-vibrate {
+  transform-origin: 50% 88%;
+  will-change: transform;
+  animation: gift-hop-vibrate-5s 6.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.animate-gift-shadow {
+  will-change: transform, opacity;
+  animation: gift-shadow-pulse-5s 6.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.animate-sec-tick {
+  animation: countdown-sec-pulse 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ========================================================
+   10B Red Gift Box Unwrap & Video Card Reveal Animations
+   ======================================================== */
+@keyframes red-tap-ripple {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes red-box-tap-squash {
+  0% {
+    transform: scale(1, 1);
+  }
+  38% {
+    transform: scale(0.91, 1.06) translateY(3px);
+  }
+  72% {
+    transform: scale(1.05, 0.96) translateY(-2px);
+  }
+  100% {
+    transform: scale(1, 1) translateY(0);
+  }
+}
+
+@keyframes red-lid-unwrap {
+  0%,
+  22% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  58% {
+    transform: translate3d(-14px, -68px, 0) rotate(-17deg) scale(1.08);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(-26px, -110px, 0) rotate(-26deg) scale(1.14);
+    opacity: 0;
+  }
+}
+
+@keyframes red-base-glow-out {
+  0%,
+  22% {
+    transform: scale(1);
+    opacity: 1;
+    filter: brightness(1);
+  }
+  56% {
+    transform: scale(1.05);
+    opacity: 1;
+    filter: brightness(1.3);
+  }
+  100% {
+    transform: scale(0.92) translateY(18px);
+    opacity: 0;
+    filter: brightness(1.4);
+  }
+}
+
+@keyframes red-light-bloom {
+  0%,
+  20% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.45);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+@keyframes red-sparkle-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.3);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--sx, 0px), var(--sy, -140px), 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes red-card-emerge {
+  0% {
+    transform: translate3d(0, 145px, 0) scale(0.18);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes play-btn-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.45),
+      0 0 24px rgba(248, 206, 110, 0.55);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.5),
+      0 0 36px rgba(255, 224, 140, 0.85);
+  }
+}
+
+.animate-red-tap-ripple {
+  will-change: transform, opacity;
+  animation: red-tap-ripple 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-red-box-tap {
+  transform-origin: 50% 80%;
+  will-change: transform;
+  animation: red-box-tap-squash 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-red-lid-unwrap {
+  transform-origin: 35% 85%;
+  will-change: transform, opacity;
+  animation: red-lid-unwrap 1050ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-red-base-out {
+  transform-origin: 50% 60%;
+  will-change: transform, opacity, filter;
+  animation: red-base-glow-out 1180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-red-light-bloom {
+  will-change: transform, opacity;
+  animation: red-light-bloom 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-red-sparkle {
+  will-change: transform, opacity;
+  animation: red-sparkle-rise 1100ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-red-card-emerge {
+  will-change: transform, opacity;
+  animation: red-card-emerge 860ms cubic-bezier(0.22, 1, 0.36, 1) 460ms both;
+}
+
+.animate-play-breathe {
+  will-change: transform, box-shadow;
+  animation: play-btn-breathe 2.2s ease-in-out infinite;
+}
+
+/* ========================================================
+   Pre-Launch Frosted-Ice Unlock Countdown Live Wallpaper
+   ======================================================== */
+@keyframes unlock-wallpaper-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0) scale(1.028);
+  }
+}
+
+@keyframes unlock-aurora-glide {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0) scale(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(4%, -3%, 0) scale(1.08);
+    opacity: 0.62;
+  }
+}
+
+@keyframes unlock-flake-glow {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.52;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.92;
+  }
+}
+
+@keyframes unlock-jack-aura {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.38;
+  }
+  50% {
+    transform: scale(1.09);
+    opacity: 0.7;
+  }
+}
+
+@keyframes ice-box-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 14px rgba(56, 189, 248, 0.58),
+      0 0 28px rgba(14, 165, 233, 0.28),
+      inset 0 0 14px rgba(125, 211, 252, 0.32),
+      inset 0 1.5px 2px rgba(240, 252, 255, 0.85);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(125, 211, 252, 0.92),
+      0 0 42px rgba(56, 189, 248, 0.48),
+      inset 0 0 20px rgba(186, 230, 253, 0.52),
+      inset 0 1.5px 3px rgba(255, 255, 255, 0.98);
+  }
+}
+
+@keyframes unlock-frost-burst {
+  0% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  42% {
+    transform: scale(1.55);
+    opacity: 0.96;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.animate-unlock-wallpaper {
+  will-change: transform;
+  animation: unlock-wallpaper-drift 15s ease-in-out infinite;
+}
+
+.animate-unlock-aurora {
+  will-change: transform, opacity;
+  animation: unlock-aurora-glide 11s ease-in-out infinite;
+}
+
+.animate-unlock-flake-glow {
+  will-change: transform, opacity;
+  animation: unlock-flake-glow 3.4s ease-in-out infinite;
+}
+
+.animate-unlock-jack-aura {
+  will-change: transform, opacity;
+  animation: unlock-jack-aura 4.8s ease-in-out infinite;
+}
+
+.animate-ice-box-breathe {
+  animation: ice-box-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes frame-light-orbit-rev {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes ice-box-levitate {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -3.5px, 0);
+  }
+}
+
+@keyframes ice-sheen-sweep {
+  0% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  32% {
+    transform: translateX(260%) skewX(-24deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(260%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes peak-tick-shockwave {
+  0% {
+    transform: scale(0.32);
+    opacity: 0.92;
+    border-width: 3px;
+  }
+  100% {
+    transform: scale(2.85);
+    opacity: 0;
+    border-width: 1px;
+  }
+}
+
+@keyframes peak-box-heartbeat {
+  0% {
+    transform: scale(1.065);
+    filter: brightness(1.32);
+  }
+  55% {
+    transform: scale(1.015);
+    filter: brightness(1.14);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes unlock-ring-blast {
+  0% {
+    transform: scale(0.18);
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
+  }
+}
+
+@keyframes unlock-portal-flash {
+  0% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  36% {
+    transform: scale(1.55);
+    opacity: 0.98;
+  }
+  70% {
+    transform: scale(2.35);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+@keyframes unlock-box-shatter-out {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+    filter: brightness(1.2);
+  }
+  26% {
+    transform: translate3d(var(--converge-x, 0px), -14px, 0) scale(1.08);
+    opacity: 1;
+    filter: brightness(2.05) drop-shadow(0 0 24px #bae6fd);
+  }
+  100% {
+    transform: translate3d(var(--scatter-x, 0px), -54px, 0) scale(1.26);
+    opacity: 0;
+    filter: brightness(2.2) blur(10px);
+  }
+}
+
+.animate-frame-light-orbit-rev {
+  will-change: stroke-dashoffset;
+  animation: frame-light-orbit-rev 4.6s linear infinite;
+}
+
+.animate-ice-box-float {
+  will-change: transform;
+  animation: ice-box-levitate 4.2s ease-in-out infinite;
+}
+
+/* Live Birthday Cake gentle levitation + organic 3-candle flame flicker */
+@keyframes cake-live-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -3.5px, 0) scale(1.022);
+  }
+}
+
+@keyframes candle-flame-dance {
+  0%,
+  100% {
+    transform: scale(0.92, 0.96) skewX(-2deg);
+    opacity: 0.78;
+  }
+  30% {
+    transform: scale(1.12, 1.18) skewX(3deg);
+    opacity: 1;
+  }
+  62% {
+    transform: scale(0.98, 1.08) skewX(-3deg);
+    opacity: 0.88;
+  }
+  82% {
+    transform: scale(1.08, 1.14) skewX(2deg);
+    opacity: 0.96;
+  }
+}
+
+@keyframes cake-sparkle-twinkle {
+  0%,
+  100% {
+    transform: scale(0.45);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+.animate-cake-live {
+  will-change: transform;
+  animation: cake-live-float 4.4s ease-in-out infinite;
+}
+
+.animate-candle-flame {
+  transform-origin: 50% 85%;
+  will-change: transform, opacity;
+  animation: candle-flame-dance 0.95s ease-in-out infinite;
+}
+
+.animate-cake-sparkle {
+  will-change: transform, opacity;
+  animation: cake-sparkle-twinkle 2.1s ease-in-out infinite;
+}
+
+.animate-ice-sheen {
+  will-change: transform, opacity;
+  animation: ice-sheen-sweep 5.4s ease-in-out infinite;
+}
+
+.animate-peak-shockwave {
+  will-change: transform, opacity;
+  animation: peak-tick-shockwave 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-peak-heartbeat {
+  will-change: transform, filter;
+  animation: peak-box-heartbeat 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-unlock-ring {
+  will-change: transform, opacity;
+  animation: unlock-ring-blast 1180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-unlock-burst {
+  will-change: transform, opacity;
+  animation: unlock-portal-flash 1450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-unlock-box-out {
+  will-change: transform, opacity, filter;
+  animation: unlock-box-shatter-out 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Jack Frost Final 5-Second Full-Body Levitation & Smooth Pose Conversion */
+@keyframes jack-levitate-rise {
+  0% {
+    transform: translate3d(0, 0px, 0) rotate(0deg);
+  }
+  24% {
+    transform: translate3d(0, calc(var(--jack-lift, -128px) * 0.52), 0) rotate(-0.9deg);
+  }
+  52% {
+    transform: translate3d(0, calc(var(--jack-lift, -128px) * 0.82), 0) rotate(1.1deg);
+  }
+  76% {
+    transform: translate3d(0, calc(var(--jack-lift, -128px) * 0.95), 0) rotate(-0.9deg);
+  }
+  90% {
+    transform: translate3d(0, calc(var(--jack-lift, -128px) * 1.02), 0) rotate(0.6deg);
+  }
+  100% {
+    transform: translate3d(0, var(--jack-lift, -128px), 0) rotate(0deg);
+  }
+}
+
+/* Sitting meditating body smoothly melts out as he rises (head locked in place) */
+@keyframes jack-sit-morph-out {
+  0%,
+  10% {
+    opacity: 1;
+    transform: scale(1, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96, 1.12);
+  }
+}
+
+/* Upright vertical floating body smoothly unfurls downward from his head/shoulders */
+@keyframes jack-float-morph-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.06, 0.72);
+  }
+  35% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1, 1);
+  }
+}
+
+/* Soft icy-blue magic shimmer veil during the sitting -> floating conversion */
+@keyframes jack-morph-veil {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  42% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@keyframes jack-eyes-magic-pulse {
+  0%,
+  100% {
+    opacity: 0.88;
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.24);
+  }
+}
+
+.animate-jack-levitate {
+  transform-origin: 50% 20%;
+  will-change: transform;
+  animation: jack-levitate-rise 5.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.animate-jack-sit-out {
+  transform-origin: 50% 24%;
+  will-change: transform, opacity;
+  animation: jack-sit-morph-out 1150ms cubic-bezier(0.32, 0, 0.45, 1) 240ms forwards;
+}
+
+.animate-jack-float-in {
+  transform-origin: 50% 15%;
+  will-change: transform, opacity;
+  animation: jack-float-morph-in 1250ms cubic-bezier(0.22, 1, 0.36, 1) 220ms forwards;
+}
+
+.animate-jack-morph-veil {
+  will-change: transform, opacity;
+  animation: jack-morph-veil 1350ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+}
+
+.animate-jack-eyes {
+  will-change: opacity, filter;
+  animation: jack-eyes-magic-pulse 1.3s ease-in-out infinite;
+}
+
+/* ========================================================
+   Silky 120Hz Cinematic Moonlight Cross-Dissolve:
+   loading-page.mp4 (Snowflake) -> 01.mp4 Landing Page (Moon)
+   Pure GPU transform + opacity ONLY — dreamy, gentle, zero frame drops
+   ======================================================== */
+@keyframes loading-moonlight-exit {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.045);
+    opacity: 0;
+  }
+}
+
+@keyframes moonlight-mist-bridge {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  45% {
+    transform: translate3d(0, 0, 0) scale(1.05);
+    opacity: 0.32;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes landing-moon-emerge {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.965);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-loading-warp-exit {
+  will-change: transform, opacity;
+  animation: loading-moonlight-exit 1400ms cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+
+.animate-moonlight-mist {
+  will-change: transform, opacity;
+  animation: moonlight-mist-bridge 1400ms cubic-bezier(0.37, 0, 0.63, 1) forwards;
+}
+
+.animate-landing-emerge {
+  will-change: transform, opacity;
+  animation: landing-moon-emerge 1450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ice-serif-num {
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  background: linear-gradient(
+    180deg,
+    #f2fdff 0%,
+    #9ce9ff 26%,
+    #3cb8ff 58%,
+    #1f8de6 78%,
+    #a8edff 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.6px rgba(214, 248, 255, 0.82);
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.78))
+    drop-shadow(0 2px 4px rgba(0, 10, 28, 0.94));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-fade-in,
+  .loader-snow-spin,
+  .loader-snow-breathe,
+  .loader-ripple,
+  .loader-aura-pulse,
+  .loader-comet-orbit,
+  .loader-comet-reverse,
+  .loader-mini-flake-a,
+  .loader-mini-flake-b,
+  .loader-twinkle,
+  .seal-breathe,
+  .envelope-float,
+  .heart-rise,
+  .starlight-dot,
+  .animate-frame-light-orbit,
+  .animate-frame-glow-breathe,
+  .animate-circuit-spark,
+  .animate-hat-vibrate-8s,
+  .animate-gift-hop-vibrate,
+  .animate-gift-shadow,
+  .animate-sec-tick {
+    animation: none !important;
+  }
+}

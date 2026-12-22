@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Production build output (Cloudflare Pages runs `npm run build` automatically)
+dist/
+
+# Logs & local environment
+*.log
+.env
+.env.*
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
